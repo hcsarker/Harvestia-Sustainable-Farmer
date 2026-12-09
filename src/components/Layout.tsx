@@ -4,7 +4,9 @@ import { AuthDialog } from "./AuthDialog"
 import { FactOfTheDay } from "./FactOfTheDay"
 import { Footer } from "./Footer"
 import { Button } from "@/components/ui/button"
-import { User, LogOut, User2 } from "lucide-react"
+import { User, LogOut, User2, Sun, Moon, Contrast, Languages } from "lucide-react"
+import { useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useIsFetching } from "@tanstack/react-query"
 import { useAuth } from "@/hooks/useAuth"
 import { useNavigate } from "react-router-dom"
@@ -27,6 +29,35 @@ export function Layout({ children }: LayoutProps) {
   const isFetching = useIsFetching()
   const navigate = useNavigate()
   const { user, profile, isGuest, isAuthenticated, signOut } = useAuth()
+  const { i18n, t } = useTranslation()
+
+  const [themeMode, setThemeMode] = useState<'light' | 'dark' | 'high-contrast'>(() => {
+    if (typeof window === 'undefined') return 'light'
+    const saved = localStorage.getItem('harvestia_theme')
+    if (saved === 'dark' || saved === 'high-contrast') return saved
+    return 'light'
+  })
+
+  useEffect(() => {
+    const root = document.documentElement
+    root.classList.remove('dark', 'high-contrast')
+    if (themeMode === 'dark') {
+      root.classList.add('dark')
+    } else if (themeMode === 'high-contrast') {
+      root.classList.add('high-contrast')
+    }
+    localStorage.setItem('harvestia_theme', themeMode)
+  }, [themeMode])
+
+  const cycleTheme = () => {
+    setThemeMode((prev) => (prev === 'light' ? 'dark' : prev === 'dark' ? 'high-contrast' : 'light'))
+  }
+
+  const toggleLanguage = () => {
+    const next = i18n.language === 'bn' ? 'en' : 'bn'
+    i18n.changeLanguage(next)
+    localStorage.setItem('harvestia_lang', next)
+  }
   return (
     <SidebarProvider>
       {/* Hidden color preloader to ensure all critical colors are available */}
@@ -53,6 +84,39 @@ export function Layout({ children }: LayoutProps) {
             
             {/* Auth & User Controls */}
             <div className="flex items-center space-x-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-9 px-2.5 text-xs font-semibold gap-1"
+                onClick={toggleLanguage}
+                title="Switch Language (English / বাংলা)"
+              >
+                <Languages className="h-3.5 w-3.5" />
+                <span>{t('common.language')}</span>
+              </Button>
+
+              <Button
+                variant="outline"
+                size="icon"
+                className="rounded-full h-9 w-9"
+                onClick={cycleTheme}
+                title={
+                  themeMode === 'light'
+                    ? 'Light Mode (click for Dark)'
+                    : themeMode === 'dark'
+                    ? 'Dark Mode (click for High-Contrast)'
+                    : 'High-Contrast Mode (click for Light)'
+                }
+                aria-label="Toggle theme"
+              >
+                {themeMode === 'light' ? (
+                  <Sun className="h-4 w-4 text-amber-500" />
+                ) : themeMode === 'dark' ? (
+                  <Moon className="h-4 w-4" />
+                ) : (
+                  <Contrast className="h-4 w-4 text-primary" />
+                )}
+              </Button>
               {!isAuthenticated && !isGuest && (
                 <AuthDialog />
               )}

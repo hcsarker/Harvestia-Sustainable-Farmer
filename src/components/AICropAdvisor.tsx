@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sparkles, Droplets, CloudRain, Thermometer, RefreshCw, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { useLocalWeather } from '@/hooks/useLocalWeather';
+import { useTranslation } from 'react-i18next';
 
 interface AdviceItem {
   id: string;
@@ -23,6 +24,7 @@ const CROPS = [
 ];
 
 export const AICropAdvisor: React.FC = () => {
+  const { t } = useTranslation();
   const { weather, loading, refresh } = useLocalWeather();
   const [selectedCrop, setSelectedCrop] = useState<string>('rice');
   const [soilMoisture, setSoilMoisture] = useState<number>(42);
@@ -113,8 +115,8 @@ export const AICropAdvisor: React.FC = () => {
               <Sparkles className="h-5 w-5" />
             </div>
             <div>
-              <CardTitle className="text-lg">AI স্মার্ট কৃষি পরামর্শ (Crop & Weather Advisor)</CardTitle>
-              <CardDescription>আবহাওয়া ও মাটির আর্দ্রতা অনুযায়ী আজকের করণীয়</CardDescription>
+              <CardTitle className="text-lg">{t('advisor.title')}</CardTitle>
+              <CardDescription>{t('advisor.subtitle')}</CardDescription>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -143,27 +145,27 @@ export const AICropAdvisor: React.FC = () => {
           <div className="flex items-center gap-2 rounded-md border bg-card p-2.5">
             <Thermometer className="h-4 w-4 text-orange-500" />
             <div>
-              <div className="text-xs text-muted-foreground">তাপমাত্রা</div>
+              <div className="text-xs text-muted-foreground">{t('advisor.temp')}</div>
               <div className="font-semibold">{weather ? `${weather.temperature.toFixed(1)}°C` : '29.0°C'}</div>
             </div>
           </div>
           <div className="flex items-center gap-2 rounded-md border bg-card p-2.5">
             <CloudRain className="h-4 w-4 text-blue-500" />
             <div>
-              <div className="text-xs text-muted-foreground">বৃষ্টিপাত</div>
+              <div className="text-xs text-muted-foreground">{t('advisor.rain')}</div>
               <div className="font-semibold">{weather ? `${weather.precipitation.toFixed(1)} mm` : '0.0 mm'}</div>
             </div>
           </div>
           <div className="flex items-center gap-2 rounded-md border bg-card p-2.5">
             <Droplets className="h-4 w-4 text-cyan-500" />
             <div>
-              <div className="text-xs text-muted-foreground">আর্দ্রতা (বাতাস)</div>
+              <div className="text-xs text-muted-foreground">{t('advisor.humidity')}</div>
               <div className="font-semibold">{weather ? `${weather.humidity}%` : '72%'}</div>
             </div>
           </div>
           <div className="flex flex-col justify-center rounded-md border bg-card p-2.5">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>মাটির আর্দ্রতা</span>
+              <span>{t('advisor.soilMoisture')}</span>
               <span className="font-semibold text-foreground">{soilMoisture}%</span>
             </div>
             <input

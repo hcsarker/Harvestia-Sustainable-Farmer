@@ -186,4 +186,31 @@ All colors MUST be HSL.
   .bg-emerald-600 { background-color: #059669 !important; }
   .bg-indigo-500 { background-color: #6366f1 !important; }
   .bg-indigo-600 { background-color: #4f46e5 !important; }
+
+  /* High-Contrast Sunlight Mode */
+  .high-contrast {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 0%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 0%;
+    --muted: 0 0% 92%;
+    --muted-foreground: 0 0% 15%;
+    --border: 0 0% 20%;
+    --primary: 120 100% 22%;
+    --primary-foreground: 0 0% 100%;
+  }
+
+  /* Mobile-First Touch-Friendly Controls */
+  @media (max-width: 768px) {
+    input[type="range"] {
+      height: 10px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      width: 24px;
+      height: 24px;
+    }
+    button, [role="button"], select {
+      min-height: 40px;
+    }
+  }
 }

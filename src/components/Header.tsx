@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Menu, User, Sun, Moon, Languages } from "lucide-react";
+import { Menu, User, Sun, Moon, Contrast, Languages } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/hooks/useAuth";
 import { useNavigate } from "react-router-dom";
@@ -22,21 +22,27 @@ export const Header = ({ onMenuClick }: HeaderProps) => {
     localStorage.setItem('harvestia_lang', next);
   };
   const [refreshKey, setRefreshKey] = useState(0);
-  const [isDark, setIsDark] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return localStorage.getItem('harvestia_theme') === 'dark';
+  const [themeMode, setThemeMode] = useState<'light' | 'dark' | 'high-contrast'>(() => {
+    if (typeof window === 'undefined') return 'light';
+    const saved = localStorage.getItem('harvestia_theme');
+    if (saved === 'dark' || saved === 'high-contrast') return saved;
+    return 'light';
   });
 
   useEffect(() => {
     const root = document.documentElement;
-    if (isDark) {
+    root.classList.remove('dark', 'high-contrast');
+    if (themeMode === 'dark') {
       root.classList.add('dark');
-      localStorage.setItem('harvestia_theme', 'dark');
-    } else {
-      root.classList.remove('dark');
-      localStorage.setItem('harvestia_theme', 'light');
+    } else if (themeMode === 'high-contrast') {
+      root.classList.add('high-contrast');
     }
-  }, [isDark]);
+    localStorage.setItem('harvestia_theme', themeMode);
+  }, [themeMode]);
+
+  const cycleTheme = () => {
+    setThemeMode((prev) => (prev === 'light' ? 'dark' : prev === 'dark' ? 'high-contrast' : 'light'));
+  };
 
 
   // Listen for profile updates
@@ -104,11 +110,23 @@ export const Header = ({ onMenuClick }: HeaderProps) => {
           variant="outline"
           size="icon"
           className="rounded-full h-9 w-9"
-          onClick={() => setIsDark((prev) => !prev)}
-          title={isDark ? 'লাইট মোড' : 'ডার্ক মোড'}
+          onClick={cycleTheme}
+          title={
+            themeMode === 'light'
+              ? 'লাইট মোড (ক্লিক করলে ডার্ক)'
+              : themeMode === 'dark'
+              ? 'ডার্ক মোড (ক্লিক করলে হাই-কনট্রাস্ট)'
+              : 'হাই-কনট্রাস্ট মোড (ক্লিক করলে লাইট)'
+          }
           aria-label="Toggle theme"
         >
-          {isDark ? <Sun className="h-4 w-4 text-amber-500" /> : <Moon className="h-4 w-4" />}
+          {themeMode === 'light' ? (
+            <Sun className="h-4 w-4 text-amber-500" />
+          ) : themeMode === 'dark' ? (
+            <Moon className="h-4 w-4" />
+          ) : (
+            <Contrast className="h-4 w-4 text-primary" />
+          )}
         </Button>
         <Button
           variant="outline"

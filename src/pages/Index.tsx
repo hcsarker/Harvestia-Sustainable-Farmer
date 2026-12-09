@@ -35,6 +35,7 @@ import {
 import WeatherNow from '@/components/WeatherNow'
 import AICropAdvisor from '@/components/AICropAdvisor'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { ScanSearch, CalendarDays, CloudSun } from 'lucide-react'
 import SoilMoistureNow from '@/components/SoilMoistureNow'
 import DataSources from '@/components/DataSources'
@@ -51,6 +52,7 @@ const Index = () => {
   const { playButtonSound } = useAudio()
   
   // Refs for quick action smooth scroll
+  const { t } = useTranslation()
   const weatherRef = useRef<HTMLDivElement | null>(null)
   const analyticsRef = useRef<HTMLDivElement | null>(null)
   const farmHealthRef = useRef<HTMLDivElement | null>(null)
@@ -285,8 +287,8 @@ const Index = () => {
             <CloudSun className="h-5 w-5" />
           </div>
           <div>
-            <div className="font-semibold text-sm">আজকের আবহাওয়া ও পরামর্শ</div>
-            <div className="text-xs text-muted-foreground">লাইভ তাপমাত্রা, মাটি ও AI টিপস</div>
+            <div className="font-semibold text-sm">{t('dashboard.weatherTitle')}</div>
+            <div className="text-xs text-muted-foreground">{t('dashboard.weatherDesc')}</div>
           </div>
         </button>
 
@@ -298,8 +300,8 @@ const Index = () => {
             <ScanSearch className="h-5 w-5" />
           </div>
           <div>
-            <div className="font-semibold text-sm">রোগ ও পোকা শনাক্তকরণ</div>
-            <div className="text-xs text-muted-foreground">পাতার ছবি থেকে প্রতিকার জানুন</div>
+            <div className="font-semibold text-sm">{t('dashboard.scannerTitle')}</div>
+            <div className="text-xs text-muted-foreground">{t('dashboard.scannerDesc')}</div>
           </div>
         </Link>
 
@@ -311,8 +313,8 @@ const Index = () => {
             <CalendarDays className="h-5 w-5" />
           </div>
           <div>
-            <div className="font-semibold text-sm">মৌসুমি ফসল ক্যালেন্ডার</div>
-            <div className="text-xs text-muted-foreground">রোপণ, সার ও সেচের সময়সূচি</div>
+            <div className="font-semibold text-sm">{t('dashboard.calendarTitle')}</div>
+            <div className="text-xs text-muted-foreground">{t('dashboard.calendarDesc')}</div>
           </div>
         </Link>
       </section>
