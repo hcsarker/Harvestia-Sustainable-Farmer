@@ -253,17 +253,17 @@ const Index = () => {
           <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-accent/20 blur-3xl -z-10"></div>
         </div>
         <p className="text-2xl font-medium text-muted-foreground">
-          Welcome back, <span className="text-primary font-bold">{profile?.display_name || user?.email?.split('@')[0] || 'Sustainable Farmer'}!</span> 
+          {t('dashboard.welcomeBack')}, <span className="text-primary font-bold">{profile?.display_name || user?.email?.split('@')[0] || t('dashboard.guestExplorer')}!</span> 
         </p>
         <p className="text-lg text-foreground/80 max-w-3xl mx-auto leading-relaxed">
-          Your intelligent gateway to data-driven sustainable agriculture using cutting-edge NASA satellite insights and precision farming technology
+          {t('dashboard.heroSubtitle')}
         </p>
         
         {/* Live Stats Banner */}
         <div className="flex items-center justify-center space-x-8 py-4 px-6 bg-gradient-to-r from-primary/10 to-accent/10 rounded-full border border-primary/20">
           <div className="flex items-center space-x-2">
             <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-            <span className="text-sm font-medium">System Active</span>
+            <span className="text-sm font-medium">{t('dashboard.systemActive')}</span>
           </div>
           <div className="flex items-center space-x-2">
             <Thermometer className="h-4 w-4 text-primary" />
@@ -338,7 +338,7 @@ const Index = () => {
         {/* Enhanced Stats Grid */}
         <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <StatsCard
-            title="Fields Monitored"
+            title={t('dashboard.fieldsMonitored')}
             value={fieldsMonitored || 0}
             icon={Map}
             trend={{ value: 8.5, isPositive: true }}

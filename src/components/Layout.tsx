@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { User, LogOut, User2, Sun, Moon, Contrast, Languages } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
+import { startAutoTranslator, applyPageTranslation } from "@/lib/autoTranslator"
 import { useIsFetching } from "@tanstack/react-query"
 import { useAuth } from "@/hooks/useAuth"
 import { useNavigate } from "react-router-dom"
@@ -53,10 +54,16 @@ export function Layout({ children }: LayoutProps) {
     setThemeMode((prev) => (prev === 'light' ? 'dark' : prev === 'dark' ? 'high-contrast' : 'light'))
   }
 
+  useEffect(() => {
+    const lang = i18n.language === 'bn' ? 'bn' : 'en'
+    startAutoTranslator(lang)
+  }, [i18n.language])
+
   const toggleLanguage = () => {
     const next = i18n.language === 'bn' ? 'en' : 'bn'
     i18n.changeLanguage(next)
     localStorage.setItem('harvestia_lang', next)
+    applyPageTranslation(next)
   }
   return (
     <SidebarProvider>
@@ -89,6 +96,7 @@ export function Layout({ children }: LayoutProps) {
                 size="sm"
                 className="h-9 px-2.5 text-xs font-semibold gap-1"
                 onClick={toggleLanguage}
+                data-no-translate="true"
                 title="Switch Language (English / বাংলা)"
               >
                 <Languages className="h-3.5 w-3.5" />
