@@ -19,9 +19,13 @@ import {
   Settings,
   Shield,
   Activity,
-  BookMarked
+  BookMarked,
+  ScanSearch,
+  Users,
+  CalendarDays
 } from "lucide-react"
 import { NavLink, useLocation } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 
 import {
   Sidebar,
@@ -40,20 +44,23 @@ import { useAuth } from "@/hooks/useAuth"
 import { useMemo } from "react"
 
 // Define navigation items
-const getMainItems = () => [
-  { title: "Dashboard", url: "/", icon: Home },
-  { title: "Story Journey", url: "/story", icon: Map },
-  { title: "Simulation", url: "/simulation", icon: FlaskConical },
-  { title: "Courses", url: "/courses", icon: BookOpen },
-  { title: "Mini Games", url: "/mini-games", icon: Gamepad2 },
-  { title: "Quizzes", url: "/quizzes", icon: Brain },
-  { title: "Profile", url: "/profile", icon: User },
+const getMainItems = (t: (key: string) => string) => [
+  { title: t("nav.dashboard"), url: "/", icon: Home },
+  { title: t("nav.storyJourney"), url: "/story", icon: Map },
+  { title: t("nav.simulation"), url: "/simulation", icon: FlaskConical },
+  { title: t("nav.courses"), url: "/courses", icon: BookOpen },
+  { title: t("nav.miniGames"), url: "/mini-games", icon: Gamepad2 },
+  { title: t("nav.quizzes"), url: "/quizzes", icon: Brain },
+  { title: t("nav.profile"), url: "/profile", icon: User },
 ]
 
-const getQuickItems = () => [
-  { title: "Facts", url: "/facts", icon: Lightbulb },
-  { title: "Certificates", url: "/certificates", icon: Award },
-  { title: "My Results", url: "/results", icon: BarChart2 },
+const getQuickItems = (t: (key: string) => string) => [
+  { title: t("nav.facts"), url: "/facts", icon: Lightbulb },
+  { title: t("nav.diseaseScanner"), url: "/disease-scanner", icon: ScanSearch },
+  { title: t("nav.cropCalendar"), url: "/crop-calendar", icon: CalendarDays },
+  { title: t("nav.communityForum"), url: "/community", icon: Users },
+  { title: t("nav.certificates"), url: "/certificates", icon: Award },
+  { title: t("nav.myResults"), url: "/results", icon: BarChart2 },
 ]
 
 const adminItems = [
@@ -71,9 +78,10 @@ export function AppSidebar() {
   const currentPath = location.pathname
   const isCollapsed = state === "collapsed"
   
+  const { t } = useTranslation()
   // Get navigation items
-  const mainItems = getMainItems()
-  const quickItems = getQuickItems()
+  const mainItems = getMainItems(t)
+  const quickItems = getQuickItems(t)
 
   // Check if user is admin
   const isAdmin = useMemo(() => {

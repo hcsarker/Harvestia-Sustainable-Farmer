@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Menu, User, Languages } from "lucide-react";
+import { Menu, User, Sun, Moon, Languages } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -12,8 +13,30 @@ interface HeaderProps {
 
 export const Header = ({ onMenuClick }: HeaderProps) => {
   const { user, profile, isGuest, fetchUserProfile } = useAuth();
+  const { i18n, t } = useTranslation();
   const navigate = useNavigate();
+
+  const toggleLanguage = () => {
+    const next = i18n.language === 'bn' ? 'en' : 'bn';
+    i18n.changeLanguage(next);
+    localStorage.setItem('harvestia_lang', next);
+  };
   const [refreshKey, setRefreshKey] = useState(0);
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return localStorage.getItem('harvestia_theme') === 'dark';
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isDark) {
+      root.classList.add('dark');
+      localStorage.setItem('harvestia_theme', 'dark');
+    } else {
+      root.classList.remove('dark');
+      localStorage.setItem('harvestia_theme', 'light');
+    }
+  }, [isDark]);
 
 
   // Listen for profile updates
@@ -67,6 +90,26 @@ export const Header = ({ onMenuClick }: HeaderProps) => {
       <div className="flex items-center space-x-2">
         {/* Translation button removed */}
         <AudioControls />
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-9 px-2.5 text-xs font-semibold gap-1"
+          onClick={toggleLanguage}
+          title="Switch Language (English / বাংলা)"
+        >
+          <Languages className="h-3.5 w-3.5" />
+          <span>{t('common.language')}</span>
+        </Button>
+        <Button
+          variant="outline"
+          size="icon"
+          className="rounded-full h-9 w-9"
+          onClick={() => setIsDark((prev) => !prev)}
+          title={isDark ? 'লাইট মোড' : 'ডার্ক মোড'}
+          aria-label="Toggle theme"
+        >
+          {isDark ? <Sun className="h-4 w-4 text-amber-500" /> : <Moon className="h-4 w-4" />}
+        </Button>
         <Button
           variant="outline"
           size="icon"

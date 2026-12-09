@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
 import React, { Suspense, lazy } from 'react';
 import { Layout } from "./components/Layout";
 import { AudioProvider } from "./contexts/AudioContext";
+import { PageSkeleton } from "./components/PageSkeleton";
 const Index = lazy(() => import('./pages/Index'));
 const StoryList = lazy(() => import('./pages/StoryList'));
 const StoryJourney = lazy(() => import('./pages/StoryJourney'));
@@ -32,6 +33,9 @@ const Privacy = lazy(() => import('./pages/Privacy'));
 const Contact = lazy(() => import('./pages/Contact'));
 const VerifyCertificate = lazy(() => import('./pages/VerifyCertificate'));
 const AdminHealth = lazy(() => import('./pages/admin/AdminHealth'));
+const DiseaseScanner = lazy(() => import('./pages/DiseaseScanner'));
+const CommunityForum = lazy(() => import('./pages/CommunityForum'));
+const CropCalendar = lazy(() => import('./pages/CropCalendar'));
 
 import { useAuth } from "@/hooks/useAuth";
 // Debug overlay removed per request
@@ -94,6 +98,9 @@ function AppContent() {
           <Route path="courses/:courseId" element={<CourseDetail />} />
           <Route path="courses/:courseId/lessons/:lessonId" element={<LessonPage />} />
           <Route path="simulation" element={<AgriculturalSimulation />} />
+          <Route path="disease-scanner" element={<DiseaseScanner />} />
+          <Route path="community" element={<CommunityForum />} />
+          <Route path="crop-calendar" element={<CropCalendar />} />
           <Route path="mini-games" element={<MiniGames />} />
           <Route path="facts" element={<Facts />} />
           <Route path="quizzes" element={<Quizzes />} />
@@ -144,7 +151,7 @@ const App = () => (
         <Toaster />
         <Sonner />
         <AppErrorBoundary>
-          <Suspense fallback={<div className="p-6">Loading...</div>}>
+          <Suspense fallback={<PageSkeleton />}>
             <AppContent />
           </Suspense>
         </AppErrorBoundary>

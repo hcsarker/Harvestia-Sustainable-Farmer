@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import './index.css'
+import './i18n'
 
 // Early diagnostics
 // Starting bootstrap
@@ -57,6 +58,13 @@ if (!rootEl) {
 		try {
 			const { default: App } = await import('./App.tsx');
 			createRoot(rootEl).render(<App />);
+			if ('serviceWorker' in navigator && import.meta.env.PROD) {
+				window.addEventListener('load', () => {
+					navigator.serviceWorker.register('/sw.js').catch((err) => {
+						console.warn('[SW] registration failed:', err);
+					});
+				});
+			}
 			// React root mounted
 		} catch (e) {
 			console.error('[main] App import/render failed', e);

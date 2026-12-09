@@ -1,0 +1,21 @@
+{
+  "name": "Harvestia - Sustainable Farmer",
+  "short_name": "Harvestia",
+  "description": "Climate-smart agriculture learning, simulation, and NASA data platform.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f9fafb",
+  "theme_color": "#22c55e",
+  "icons": [
+    {
+      "src": "/Team logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "/Team logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

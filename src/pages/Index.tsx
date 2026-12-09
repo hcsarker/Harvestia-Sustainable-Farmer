@@ -33,6 +33,9 @@ import {
   Target
 } from "lucide-react";
 import WeatherNow from '@/components/WeatherNow'
+import AICropAdvisor from '@/components/AICropAdvisor'
+import { Link } from 'react-router-dom'
+import { ScanSearch, CalendarDays, CloudSun } from 'lucide-react'
 import SoilMoistureNow from '@/components/SoilMoistureNow'
 import DataSources from '@/components/DataSources'
 import { useDashboardStats } from '@/hooks/useDashboardStats'
@@ -271,6 +274,49 @@ const Index = () => {
         </div>
       </div>
 
+      {/* Quick Actions Bar */}
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button
+          type="button"
+          onClick={() => weatherRef.current?.scrollIntoView({ behavior: 'smooth' })}
+          className="flex items-center gap-3 rounded-xl border bg-card p-4 text-left hover:border-primary/50 hover:bg-primary/5 transition-colors min-h-[64px]"
+        >
+          <div className="p-2.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
+            <CloudSun className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="font-semibold text-sm">আজকের আবহাওয়া ও পরামর্শ</div>
+            <div className="text-xs text-muted-foreground">লাইভ তাপমাত্রা, মাটি ও AI টিপস</div>
+          </div>
+        </button>
+
+        <Link
+          to="/disease-scanner"
+          className="flex items-center gap-3 rounded-xl border bg-card p-4 hover:border-primary/50 hover:bg-primary/5 transition-colors min-h-[64px]"
+        >
+          <div className="p-2.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <ScanSearch className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="font-semibold text-sm">রোগ ও পোকা শনাক্তকরণ</div>
+            <div className="text-xs text-muted-foreground">পাতার ছবি থেকে প্রতিকার জানুন</div>
+          </div>
+        </Link>
+
+        <Link
+          to="/crop-calendar"
+          className="flex items-center gap-3 rounded-xl border bg-card p-4 hover:border-primary/50 hover:bg-primary/5 transition-colors min-h-[64px]"
+        >
+          <div className="p-2.5 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            <CalendarDays className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="font-semibold text-sm">মৌসুমি ফসল ক্যালেন্ডার</div>
+            <div className="text-xs text-muted-foreground">রোপণ, সার ও সেচের সময়সূচি</div>
+          </div>
+        </Link>
+      </section>
+
       {/* Simulation Promo */}
       <SimulationPromo />
 
@@ -278,6 +324,11 @@ const Index = () => {
         <section ref={weatherRef} className="grid md:grid-cols-2 gap-4">
           <WeatherNow />
           <SoilMoistureNow />
+        </section>
+
+        {/* AI Smart Crop & Weather Advisor */}
+        <section>
+          <AICropAdvisor />
         </section>
 
         
