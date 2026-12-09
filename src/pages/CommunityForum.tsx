@@ -5,6 +5,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { MessageSquare, ThumbsUp, Send, Users } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
 
 interface Reply {
   id: string;
@@ -57,6 +59,7 @@ const INITIAL_POSTS: ForumPost[] = [
 ];
 
 export default function CommunityForum() {
+  const { user, profile } = useAuth();
   const [posts, setPosts] = useState<ForumPost[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -72,6 +75,44 @@ export default function CommunityForum() {
   const [replyText, setReplyText] = useState<Record<string, string>>({});
 
   useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const db = supabase as any;
+        const { data: dbPosts, error } = await db
+          .from('community_posts')
+          .select('id, author_name, title, content, tag, likes, created_at, community_replies(id, author_name, content, created_at)')
+          .order('created_at', { ascending: false })
+          .limit(30);
+        if (!error && Array.isArray(dbPosts) && dbPosts.length > 0 && active) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const mapped: ForumPost[] = dbPosts.map((p: any) => ({
+            id: p.id,
+            author: p.author_name || 'Harvestia Member',
+            title: p.title,
+            content: p.content,
+            tag: p.tag || 'সাধারণ',
+            likes: p.likes ?? 0,
+            createdAt: new Date(p.created_at).toLocaleDateString(),
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            replies: Array.isArray(p.community_replies) ? p.community_replies.map((r: any) => ({
+              id: r.id,
+              author: r.author_name || 'Harvestia Member',
+              content: r.content,
+              createdAt: new Date(r.created_at).toLocaleDateString(),
+            })) : [],
+          }));
+          setPosts(mapped);
+        }
+      } catch {
+        // Use localStorage fallback if table is not yet migrated or offline
+      }
+    })();
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
     } catch {
@@ -79,12 +120,13 @@ export default function CommunityForum() {
     }
   }, [posts]);
 
-  const handleCreatePost = (e: React.FormEvent) => {
+  const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !content.trim()) return;
+    const authorName = profile?.display_name || user?.email?.split('@')[0] || 'আপনি (Harvestia সদস্য)';
     const newPost: ForumPost = {
       id: `post-${Date.now()}`,
-      author: 'আপনি (Harvestia সদস্য)',
+      author: authorName,
       title: title.trim(),
       content: content.trim(),
       tag: tag.trim() || 'সাধারণ',
@@ -95,15 +137,45 @@ export default function CommunityForum() {
     setPosts([newPost, ...posts]);
     setTitle('');
     setContent('');
+
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const db = supabase as any;
+      const { data } = await db
+        .from('community_posts')
+        .insert({
+          user_id: user?.id || null,
+          author_name: authorName,
+          title: newPost.title,
+          content: newPost.content,
+          tag: newPost.tag,
+        })
+        .select('id')
+        .single();
+      if (data?.id) {
+        setPosts((prev) => prev.map((p) => (p.id === newPost.id ? { ...p, id: data.id } : p)));
+      }
+    } catch {
+      // Keep local post if offline or unauthenticated
+    }
   };
 
-  const handleLike = (postId: string) => {
-    setPosts(posts.map((p) => (p.id === postId ? { ...p, likes: p.likes + 1 } : p)));
+  const handleLike = async (postId: string) => {
+    const target = posts.find((p) => p.id === postId);
+    const nextLikes = (target?.likes || 0) + 1;
+    setPosts(posts.map((p) => (p.id === postId ? { ...p, likes: nextLikes } : p)));
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await (supabase as any).from('community_posts').update({ likes: nextLikes }).eq('id', postId);
+    } catch {
+      // ignore if local-only post
+    }
   };
 
-  const handleReply = (postId: string) => {
+  const handleReply = async (postId: string) => {
     const text = (replyText[postId] || '').trim();
     if (!text) return;
+    const authorName = profile?.display_name || user?.email?.split('@')[0] || 'আপনি';
     setPosts(
       posts.map((p) =>
         p.id === postId
@@ -113,7 +185,7 @@ export default function CommunityForum() {
                 ...p.replies,
                 {
                   id: `rep-${Date.now()}`,
-                  author: 'আপনি',
+                  author: authorName,
                   content: text,
                   createdAt: 'এইমাত্র',
                 },
@@ -123,6 +195,18 @@ export default function CommunityForum() {
       )
     );
     setReplyText({ ...replyText, [postId]: '' });
+
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await (supabase as any).from('community_replies').insert({
+        post_id: postId,
+        user_id: user?.id || null,
+        author_name: authorName,
+        content: text,
+      });
+    } catch {
+      // ignore if local-only post
+    }
   };
 
   return (

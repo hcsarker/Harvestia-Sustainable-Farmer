@@ -3,7 +3,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Upload, ScanSearch, ShieldCheck, AlertCircle, Leaf, RotateCcw } from 'lucide-react';
+import { Upload, ScanSearch, ShieldCheck, AlertCircle, Leaf, RotateCcw, Sparkles } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { useTranslation } from 'react-i18next';
 
 interface DiagnosisResult {
   diseaseName: string;
@@ -55,10 +57,12 @@ const DIAGNOSIS_DB: Record<string, DiagnosisResult> = {
 };
 
 export default function DiseaseScanner() {
+  const { i18n } = useTranslation();
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [symptomType, setSymptomType] = useState<string>('spots');
   const [scanning, setScanning] = useState(false);
   const [result, setResult] = useState<DiagnosisResult | null>(null);
+  const [analysisSource, setAnalysisSource] = useState<'gemini' | 'local' | null>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -71,18 +75,36 @@ export default function DiseaseScanner() {
     reader.readAsDataURL(file);
   };
 
-  const handleScan = () => {
+  const handleScan = async () => {
     if (!imagePreview) return;
     setScanning(true);
-    setTimeout(() => {
-      setResult(DIAGNOSIS_DB[symptomType] || DIAGNOSIS_DB.spots);
+    try {
+      const { data, error } = await supabase.functions.invoke('crop-disease-vision', {
+        body: {
+          imageBase64: imagePreview,
+          symptomHint: symptomType,
+          language: i18n.language === 'en' ? 'en' : 'bn',
+        },
+      });
+      if (!error && data?.diagnosis) {
+        setResult(data.diagnosis as DiagnosisResult);
+        setAnalysisSource('gemini');
+        return;
+      }
+    } catch {
+      // Fallback to local diagnostic database when offline or Edge Function not deployed
+    } finally {
       setScanning(false);
-    }, 800);
+    }
+
+    setResult(DIAGNOSIS_DB[symptomType] || DIAGNOSIS_DB.spots);
+    setAnalysisSource('local');
   };
 
   const handleReset = () => {
     setImagePreview(null);
     setResult(null);
+    setAnalysisSource(null);
   };
 
   return (
@@ -162,7 +184,14 @@ export default function DiseaseScanner() {
               <div className="space-y-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="font-semibold text-lg">{result.diseaseName}</h3>
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-semibold text-lg">{result.diseaseName}</h3>
+                      {analysisSource === 'gemini' && (
+                        <Badge variant="default" className="text-[10px] gap-1">
+                          <Sparkles className="h-3 w-3" /> Gemini Vision
+                        </Badge>
+                      )}
+                    </div>
                     <p className="text-xs italic text-muted-foreground">{result.scientificName}</p>
                   </div>
                   <Badge variant={result.severity === 'High' ? 'destructive' : result.severity === 'Moderate' ? 'secondary' : 'outline'}>

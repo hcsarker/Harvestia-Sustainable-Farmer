@@ -68,10 +68,14 @@ export function Layout({ children }: LayoutProps) {
   return (
     <SidebarProvider>
       {/* Hidden color preloader to ensure all critical colors are available */}
-      <div className="force-color-preload">
-        <div className="bg-green-500 bg-green-600 bg-blue-500 bg-blue-600 bg-purple-500 bg-purple-600"></div>
-        <div className="bg-orange-500 bg-orange-600 bg-emerald-500 bg-emerald-600 bg-indigo-500 bg-indigo-600"></div>
-        <div className="text-primary text-secondary text-accent"></div>
+      <div className="force-color-preload" aria-hidden="true">
+        <span className="bg-green-500" /><span className="bg-green-600" />
+        <span className="bg-blue-500" /><span className="bg-blue-600" />
+        <span className="bg-purple-500" /><span className="bg-purple-600" />
+        <span className="bg-orange-500" /><span className="bg-orange-600" />
+        <span className="bg-emerald-500" /><span className="bg-emerald-600" />
+        <span className="bg-indigo-500" /><span className="bg-indigo-600" />
+        <span className="text-primary" /><span className="text-secondary" /><span className="text-accent" />
       </div>
       <div className="min-h-screen flex w-full">
         {/* Top loading heartbeat */}

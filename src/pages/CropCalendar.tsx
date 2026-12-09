@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { CalendarDays, Bell, Plus, Trash2, Sprout } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
 
 interface CropSchedule {
   crop: string;
@@ -67,6 +69,7 @@ const CROP_SCHEDULES: CropSchedule[] = [
 const REMINDER_KEY = 'harvestia_crop_reminders_v1';
 
 export default function CropCalendar() {
+  const { user } = useAuth();
   const [selectedSeason, setSelectedSeason] = useState<string>('ALL');
   const [reminders, setReminders] = useState<Reminder[]>(() => {
     try {
@@ -89,33 +92,89 @@ export default function CropCalendar() {
     }
   }, [reminders]);
 
+  useEffect(() => {
+    if (!user?.id) return;
+    let active = true;
+    (async () => {
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const { data, error } = await (supabase as any)
+          .from('crop_reminders')
+          .select('id, title, due_date, done')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false });
+        if (!error && Array.isArray(data) && active) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          setReminders(data.map((r: any) => ({
+            id: r.id,
+            text: r.title,
+            date: r.due_date || 'নির্ধারিত নয়',
+            done: Boolean(r.done),
+          })));
+        }
+      } catch {
+        // Fallback to localStorage
+      }
+    })();
+    return () => { active = false; };
+  }, [user?.id]);
+
   const filteredCrops =
     selectedSeason === 'ALL'
       ? CROP_SCHEDULES
       : CROP_SCHEDULES.filter((c) => c.season === selectedSeason);
 
-  const addReminder = (e: React.FormEvent) => {
+  const addReminder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newReminder.trim()) return;
-    setReminders([
-      ...reminders,
-      {
-        id: `rem-${Date.now()}`,
-        text: newReminder.trim(),
-        date: newDate || 'নির্ধারিত নয়',
-        done: false,
-      },
-    ]);
+    const tempId = `rem-${Date.now()}`;
+    const dueDate = newDate || 'নির্ধারিত নয়';
+    const text = newReminder.trim();
+    setReminders([...reminders, { id: tempId, text, date: dueDate, done: false }]);
     setNewReminder('');
     setNewDate('');
+
+    if (user?.id) {
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const { data } = await (supabase as any)
+          .from('crop_reminders')
+          .insert({ user_id: user.id, title: text, due_date: dueDate, done: false })
+          .select('id')
+          .single();
+        if (data?.id) {
+          setReminders((prev) => prev.map((r) => (r.id === tempId ? { ...r, id: data.id } : r)));
+        }
+      } catch {
+        // keep local reminder
+      }
+    }
   };
 
-  const toggleReminder = (id: string) => {
-    setReminders(reminders.map((r) => (r.id === id ? { ...r, done: !r.done } : r)));
+  const toggleReminder = async (id: string) => {
+    const target = reminders.find((r) => r.id === id);
+    const nextDone = !target?.done;
+    setReminders(reminders.map((r) => (r.id === id ? { ...r, done: nextDone } : r)));
+    if (user?.id) {
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        await (supabase as any).from('crop_reminders').update({ done: nextDone }).eq('id', id);
+      } catch {
+        // ignore
+      }
+    }
   };
 
-  const deleteReminder = (id: string) => {
+  const deleteReminder = async (id: string) => {
     setReminders(reminders.filter((r) => r.id !== id));
+    if (user?.id) {
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        await (supabase as any).from('crop_reminders').delete().eq('id', id);
+      } catch {
+        // ignore
+      }
+    }
   };
 
   return (
